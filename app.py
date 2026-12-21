@@ -72,14 +72,14 @@ with tab1:
     col1, col2 = st.columns(2)
 
     alloc_us = {
-        "GOLDILOCKS":  {"SPY": 45.0, "XLK": 18.0, "XLC": 18.0, "GLD": 10.0},
+        "GOLDILOCKS":  {"SPY": 50.0, "XLK": 20.0, "XLC": 20.0, "GLD": 10.0},
         "REFLATION":   {"XLE": 36.0, "DBC": 27.0, "XLB": 27.0, "GLD": 10.0},
         "STAGFLATION": {"DBC": 36.0, "CASH": 54.0, "GLD": 10.0},
         "DEFLATION":   {"XLY": 36.0, "XLC": 27.0, "CASH": 27.0, "GLD": 10.0}
     }
 
     alloc_eu = {
-        "GOLDILOCKS":  {"EUN2.DE": 45.0, "EXV1.DE": 18.0, "EXV4.DE": 18.0, "GLD": 10.0},
+        "GOLDILOCKS":  {"EUN2.DE": 50.0, "EXV1.DE": 20.0, "EXV4.DE": 20.0, "GLD": 10.0},
         "REFLATION":   {"EXV6.DE": 36.0, "EXV1.DE": 30.0, "DBC": 24.0, "GLD": 10.0},
         "STAGFLATION": {"DBC": 30.0, "CASH": 60.0, "GLD": 10.0},
         "DEFLATION":   {"EXV3.DE": 36.0, "EXV8.DE": 30.0, "EXV2.DE": 24.0, "GLD": 10.0}
@@ -90,7 +90,7 @@ with tab1:
         if reg in alloc_map:
             weights = alloc_map[reg]
             fig = px.pie(names=list(weights.keys()), values=list(weights.values()), title=f"Allocation {zone} ({reg})")
-            c.plotly_chart(fig, use_container_width=True)
+            c.plotly_chart(fig, width="stretch")
         else:
             c.warning(f"Régime {reg} inconnu pour {zone}")
 
@@ -116,8 +116,8 @@ with tab1:
         fig.update_layout(yaxis_type="log", height=500)
         return fig
 
-    st.plotly_chart(plot_regime_graph("US"), use_container_width=True)
-    st.plotly_chart(plot_regime_graph("EU"), use_container_width=True)
+    st.plotly_chart(plot_regime_graph("US"), width="stretch")
+    st.plotly_chart(plot_regime_graph("EU"), width="stretch")
 
 # --- TAB 2: SIGNALS ---
 with tab2:
@@ -137,7 +137,7 @@ with tab2:
         fig_g.add_trace(go.Scatter(x=signals.index, y=upper_g, name="Upper Buffer", line=dict(dash='dash', color='rgba(255, 255, 255, 0.4)')))
         fig_g.add_trace(go.Scatter(x=signals.index, y=lower_g, name="Lower Buffer", line=dict(dash='dash', color='rgba(255, 255, 255, 0.4)')))
         fig_g.update_layout(template="plotly_dark", title=f"Signal Croissance {zone} (v2)", height=450, yaxis_type="log")
-        col1.plotly_chart(fig_g, use_container_width=True)
+        col1.plotly_chart(fig_g, width="stretch")
 
         # Inflation Signal (Ratio vs Med200Ratio)
         fig_i = go.Figure()
@@ -149,7 +149,7 @@ with tab2:
         fig_i.add_trace(go.Scatter(x=signals.index, y=upper_i, name="Upper Buffer", line=dict(dash='dash', color='rgba(255, 255, 255, 0.4)')))
         fig_i.add_trace(go.Scatter(x=signals.index, y=lower_i, name="Lower Buffer", line=dict(dash='dash', color='rgba(255, 255, 255, 0.4)')))
         fig_i.update_layout(template="plotly_dark", title=f"Signal Inflation {zone} (v2)", height=450)
-        col2.plotly_chart(fig_i, use_container_width=True)
+        col2.plotly_chart(fig_i, width="stretch")
 
 # --- TAB 3: PERFORMANCE ---
 with tab3:
@@ -180,7 +180,7 @@ with tab3:
             st.dataframe(pivot_us.style.format("{:.2%}") if not pivot_us.empty else pivot_us)
             if not pivot_us.empty:
                 fig_h_us = px.imshow(pivot_us, text_auto=".1%", title="Heatmap Secteurs US", color_continuous_scale="RdYlGn")
-                st.plotly_chart(fig_h_us, use_container_width=True)
+                st.plotly_chart(fig_h_us, width="stretch")
 
     with col2:
         st.write("**Zone EU (Total)**")
@@ -189,7 +189,7 @@ with tab3:
             st.dataframe(pivot_eu.style.format("{:.2%}") if not pivot_eu.empty else pivot_eu)
             if not pivot_eu.empty:
                 fig_h_eu = px.imshow(pivot_eu, text_auto=".1%", title="Heatmap Secteurs EU", color_continuous_scale="RdYlGn")
-                st.plotly_chart(fig_h_eu, use_container_width=True)
+                st.plotly_chart(fig_h_eu, width="stretch")
 
     st.markdown("---")
     st.subheader("Signaux & Graphique de Stratégie")

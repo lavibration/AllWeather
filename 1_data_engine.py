@@ -37,16 +37,16 @@ TICKERS_EU = {
 
 # --- Allocation Matrix v2 ---
 ALLOC_US = {
-    # 50% Indice pur + 40% Satellites offensifs (Tech & Comms)
-    "GOLDILOCKS":  {"SPY": 0.500, "XLK": 0.200, "XLC": 0.200},
+    # 50% Indice pur + 40% Satellites offensifs (Tech & Comms) dans le portefeuille total (base poche macro 90%)
+    "GOLDILOCKS":  {"SPY": 0.556, "XLK": 0.222, "XLC": 0.222},
     "REFLATION":   {"XLE": 0.400, "DBC": 0.300, "XLB": 0.300},
     "STAGFLATION": {"DBC": 0.400, "CASH": 0.600},
     "DEFLATION":   {"XLY": 0.400, "XLC": 0.300, "CASH": 0.300},
 }
 
 ALLOC_EU = {
-    # 50% Indice pur + 40% Satellites adaptés à l'EU (Banques + Santé)
-    "GOLDILOCKS":  {"EUN2.DE": 0.500, "EXV1.DE": 0.200, "EXV4.DE": 0.200},
+    # 50% Indice pur + 40% Satellites adaptés à l'EU (Banques + Santé) dans le portefeuille total (base poche macro 90%)
+    "GOLDILOCKS":  {"EUN2.DE": 0.556, "EXV1.DE": 0.222, "EXV4.DE": 0.222},
     "REFLATION":   {"EXV6.DE": 0.400, "EXV1.DE": 0.333, "DBC": 0.267},
     "STAGFLATION": {"DBC": 0.333, "CASH": 0.667},
     "DEFLATION":   {"EXV3.DE": 0.400, "EXV8.DE": 0.333, "EXV2.DE": 0.267},
@@ -67,7 +67,7 @@ def download_data():
     tickers = {GLD_TICKER, US_INDEX, EU_INDEX, "DBC"}
     tickers.update(TICKERS_US.values())
     tickers.update(TICKERS_EU.values())
-    data = yf.download(list(tickers), start="2004-01-01")["Close"]
+    data = yf.download(list(tickers), start="2004-01-01", threads=False)["Close"]
     data = data.ffill().bfill()
     return data
 
