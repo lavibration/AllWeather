@@ -10,7 +10,7 @@ REGIME_COLORS = {
     "GOLDILOCKS": "green",
     "REFLATION": "blue",
     "STAGFLATION": "orange",
-    "DEFLATION": "grey",
+    "DEFLATION": "red",
     "UNKNOWN": "white"
 }
 
