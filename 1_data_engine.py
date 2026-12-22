@@ -184,15 +184,24 @@ def calculate_signals_parametric(data: pd.DataFrame, index_ticker: str, zone: st
         "ratio": ratio, "price": price
     }
 
+def get_first_valid_date(regime_series: pd.Series):
+    regime_delayed = regime_series.shift(1).fillna("UNKNOWN")
+    valid_dates = regime_delayed[regime_delayed != "UNKNOWN"].index
+    return valid_dates[0] if len(valid_dates) > 0 else None
+
 def run_backtest(data: pd.DataFrame, zone_name: str, alloc_matrix: dict, regime_series: pd.Series) -> pd.Series:
     rets, rets["CASH"] = data.pct_change().fillna(0), 0.0
     regime_delayed = regime_series.shift(1).fillna("UNKNOWN")
+    start_date = get_first_valid_date(regime_series)
     reb_dates, val, current_w, history = data.resample("ME").last().index, 100.0, {}, []
     for date in data.index:
+        if start_date is None or date < start_date:
+            history.append(val)
+            continue
         if current_w:
             day_ret = sum(current_w.get(t, 0) * rets.loc[date, t] for t in current_w if t in rets.columns or t == "CASH")
             val *= (1 + day_ret)
-        if date in reb_dates:
+        if date == start_date or date in reb_dates:
             reg, target_w = regime_delayed.loc[date], {GLD_TICKER: 0.10}
             if reg in alloc_matrix:
                 for t, w in alloc_matrix[reg].items(): target_w[t] = target_w.get(t, 0) + w * 0.90
@@ -203,7 +212,10 @@ def run_backtest(data: pd.DataFrame, zone_name: str, alloc_matrix: dict, regime_
         history.append(val)
     return pd.Series(history, index=data.index)
 
-def calculate_stats(strat_val: pd.Series, bench_val: pd.Series) -> dict:
+def calculate_stats(strat_val: pd.Series, bench_val: pd.Series, start_date=None) -> dict:
+    if start_date is not None:
+        strat_val = strat_val.loc[start_date:]
+        bench_val = bench_val.loc[start_date:]
     def get_metrics(v):
         r = v.pct_change().dropna()
         cagr = (v.iloc[-1] / v.iloc[0]) ** (252 / len(v)) - 1
@@ -285,9 +297,11 @@ if __name__ == "__main__":
         "Ratio_EU": res_eu["ratio"], "Med200Ratio_EU": res_eu["med200_infl"], "BufInfl_EU": res_eu["buf_infl"]
     }).to_csv("signals_analysis.csv")
 
-    # 3. strategy_stats.csv
-    s_us = calculate_stats(v_us, bench_us)
-    s_eu = calculate_stats(v_eu, bench_eu)
+    # 3. strategy_stats.csv (calculées à partir de J+1 après la période initiale UNKNOWN)
+    start_us = get_first_valid_date(res_us["regime"])
+    start_eu = get_first_valid_date(res_eu["regime"])
+    s_us = calculate_stats(v_us, bench_us, start_date=start_us)
+    s_eu = calculate_stats(v_eu, bench_eu, start_date=start_eu)
     pd.DataFrame([
         {"Zone": "US", **s_us},
         {"Zone": "EU", **s_eu}
